@@ -3,68 +3,14 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
+
 
 public class Main {
-
-    public static int readInt(Scanner scanner, String text, int min, int max) {
-        while (true) {
-            System.out.print(text);
-            String input = scanner.nextLine().trim();
-
-            try {
-                int value = Integer.parseInt(input);
-
-                if (value < min || value > max) {
-                    System.out.println("Введите число от " + min + " до " + max);
-                } else {
-                    return value;
-                }
-
-            } catch (NumberFormatException e) {
-                System.out.println("Нужно ввести целое число");
-            }
-        }
-    }
-    public static double readDouble(Scanner scanner, String text, double min, double max) {
-        while (true) {
-            System.out.print(text);
-            String input = scanner.nextLine().trim().replace(',', '.');
-
-            try {
-                double value = Double.parseDouble(input);
-
-                if (value < min || value > max) {
-                    System.out.println("Введите число от " + min + " до " + max);
-                } else {
-                    return value;
-                }
-
-            } catch (NumberFormatException e) {
-                System.out.println("Нужно ввести число");
-            }
-        }
-    }
-    public static String readString(Scanner scanner, String text, int minLength, int maxLength) {
-        while (true) {
-            System.out.print(text);
-            String value = scanner.nextLine().trim();
-
-            if (value.length() < minLength) {
-                System.out.println("Слишком короткое значение");
-            } else if (value.length() > maxLength) {
-                System.out.println("Максимум символов: " + maxLength);
-            } else {
-                return value;
-            }
-        }
-    }
-
 
     public static void main(String[] args) {
 
         ArrayList<CommunicationDevice> devices = new ArrayList<>();
-        Scanner scanner = new Scanner(System.in);
+
         ConsoleView  view = new ConsoleView();
 
         DeviceFileReader fileReader = new DeviceFileReader();
@@ -87,7 +33,7 @@ public class Main {
             System.out.println("7. Изменить имя файла");
             System.out.println("0. Выход");
 
-            choice = readInt(scanner, "Выберите пункт: ", 0, 7);
+            choice = view.readInt("Выберите пункт: ", 0, 7);
 
             switch (choice) {
                 case 1: {
@@ -107,18 +53,18 @@ public class Main {
                     System.out.println("1. Смартфон");
                     System.out.println("2. Радио");
                     System.out.println("3. Спутниковый телефон");
-                    int type = readInt(scanner,"Тип устройства: ", 1,3);
+                    int type = view.readInt("Тип устройства: ", 1,3);
 
-                    String manufacturer = readString(scanner, "Производитель: ", 1, 30);
-                    String model = readString(scanner, "Модель: ", 1, 30);
+                    String manufacturer = view.readString( "Производитель: ", 1, 30);
+                    String model = view.readString( "Модель: ", 1, 30);
 
                     if (type == 1) {
-                        int ram = readInt(scanner, "RAM: ", 1,128);
+                        int ram = view.readInt( "RAM: ", 1,128);
 
 
-                        double screenSize = readDouble(scanner, "Размер экрана (1-20): ", 1, 20);
-                        double cameraMegaPixels = readDouble(scanner, "Мегапиксели камеры (1-500): ", 1, 500);
-                        int batteryLevel = readInt(scanner, "Заряд батареи: ", 1,100);
+                        double screenSize = view.readDouble( "Размер экрана (1-20): ", 1, 20);
+                        double cameraMegaPixels = view.readDouble( "Мегапиксели камеры (1-500): ", 1, 500);
+                        int batteryLevel = view.readInt( "Заряд батареи: ", 1,100);
 
                         devices.add(new Smartphone(manufacturer, model, ram, screenSize, cameraMegaPixels, batteryLevel));
                         System.out.println("Смартфон добавлен");
@@ -126,13 +72,13 @@ public class Main {
 
                     else if (type == 2) {
 
-                        double frequency = readDouble(scanner, "Частота (0.1-1000 МГц): ", 0.1, 1000);
+                        double frequency = view.readDouble( "Частота (0.1-1000 МГц): ", 0.1, 1000);
 
-                        String band = readString(scanner, "Диапазон: ", 1, 15);
+                        String band = view.readString( "Диапазон: ", 1, 15);
 
-                        int range = readInt(scanner, "Дальность: ", 0, 1_000_000_000 );
+                        int range = view.readInt( "Дальность: ", 0, 1_000_000_000 );
 
-                        int volume = readInt(scanner, "Громкость: ", 1,100);
+                        int volume = view.readInt( "Громкость: ", 1,100);
 
                         devices.add(new Radio(manufacturer, model, frequency, band, range, volume));
                         System.out.println("Радио добавлено");
@@ -140,12 +86,12 @@ public class Main {
 
                     else if (type == 3) {
 
-                        String satelliteName = readString(scanner, "Название спутника: ", 1, 32);
+                        String satelliteName = view.readString( "Название спутника: ", 1, 32);
 
 
-                        int signalStrength = readInt(scanner,"Уровень сигнала(1-100): ",1,100);
+                        int signalStrength = view.readInt("Уровень сигнала(1-100): ",1,100);
 
-                        int batteryLevel = readInt(scanner,"Заряд батареи(1-100): ",1,100);
+                        int batteryLevel = view.readInt("Заряд батареи(1-100): ",1,100);
 
                         devices.add(new SatellitePhone(manufacturer, model, satelliteName, signalStrength, batteryLevel));
                         System.out.println("Спутниковый телефон добавлен");
@@ -160,7 +106,7 @@ public class Main {
 
                 case 3: {
 
-                    int deleteId = readInt(scanner, "Введите ID устройства: ",1, devices.size());
+                    int deleteId = view.readInt( "Введите ID устройства: ",1, devices.size());
 
                     boolean removed = devices.removeIf(device -> device.getId() == deleteId);
 
@@ -175,7 +121,7 @@ public class Main {
 
                 case 4: {
                     System.out.print("Введите ID устройства: ");
-                    int editId = readInt(scanner, "Введите ID устройства: ",1, devices.size());;
+                    int editId = view.readInt( "Введите ID устройства: ",1, devices.size());
 
                     CommunicationDevice foundDevice = null;
 
@@ -191,9 +137,9 @@ public class Main {
                         break;
                     }
 
-                    String manufacturer = readString(scanner, "Новый производитель: ", 1, 32 );
+                    String manufacturer = view.readString( "Новый производитель: ", 1, 32 );
 
-                    String model = readString(scanner, "Новая модель: ", 1, 32 );
+                    String model = view.readString( "Новая модель: ", 1, 32 );
 
                     foundDevice.setManufacturer(manufacturer);
                     foundDevice.setModel(model);
@@ -203,7 +149,7 @@ public class Main {
                 }
 
                 case 5: {
-                    int id = readInt(scanner, "Введите ID устройства: ",1, devices.size());;
+                    int id = view.readInt( "Введите ID устройства: ",1, devices.size());
 
                     CommunicationDevice device = null;
 
@@ -255,7 +201,7 @@ public class Main {
 
                         System.out.println("0. Назад");
 
-                        action = readInt(scanner, "Выберите действие: ",0, 12);
+                        action = view.readInt( "Выберите действие: ",0, 12);
 
                         switch (action) {
 
@@ -276,13 +222,13 @@ public class Main {
                                 break;
 
                             case 5: {
-                                String contact = readString(scanner, "Введите контакт: ", 1,32);
+                                String contact = view.readString( "Введите контакт: ", 1,32);
                                 device.addContact(new Contact(contact));
                                 break;
                             }
 
                             case 6: {
-                                String contact = readString(scanner, "Введите контакт: ", 1,32);
+                                String contact = view.readString( "Введите контакт: ", 1,32);
                                 device.removeContact(contact);
                                 break;
                             }
@@ -292,10 +238,10 @@ public class Main {
                                 break;
 
                             case 8: {
-                                String contact = readString(scanner, "Контакт: ", 1,32);
+                                String contact = view.readString( "Контакт: ", 1,32);
 
 
-                                String message = readString(scanner, "Сообщение: ", 1,32);
+                                String message = view.readString( "Сообщение: ", 1,32);
 
                                 device.sendMessage(new Contact(contact), message);
                                 break;
@@ -363,7 +309,7 @@ public class Main {
                                     Radio radio = (Radio) device;
 
 
-                                    double frequency = readDouble(scanner,"Новая частота: ",1,1000);
+                                    double frequency = view.readDouble("Новая частота: ",1,1000);
 
                                     radio.tuneFrequency(frequency);
                                 }
@@ -412,7 +358,7 @@ public class Main {
                     break;
                 }
                 case 7: {
-                    currentFileName = readString(scanner, "Введите новое имя файла (например, data.txt): ", 1, 100);
+                    currentFileName = view.readString( "Введите новое имя файла (например, data.txt): ", 1, 100);
                     System.out.println("Имя файла успешно изменено на: " + currentFileName);
                     break;
                 }
@@ -426,7 +372,5 @@ public class Main {
             }
 
         } while (choice != 0);
-
-        scanner.close();
     }
 }
