@@ -17,9 +17,9 @@ public class DeviceController {
         DeviceFileReader fileReader = new DeviceFileReader();
         String currentFileName = "devices.txt"; // Имя файла по умолчанию
 
-        devices.add(new Smartphone("Samsung", "S24", 12, 6.2, 50, 100));
-        devices.add(new Radio("Baofeng", "UV-5R", 145.5, "VHF", 10, 5));
-        devices.add(new SatellitePhone("Iridium", "Extreme", "Iridium-1", 80, 90));
+        model.addDevice(new Smartphone("Samsung", "S24", 12, 6.2, 50, 100));
+        model.addDevice(new Radio("Baofeng", "UV-5R", 145.5, "VHF", 10, 5));
+        model.addDevice(new SatellitePhone("Iridium", "Extreme", "Iridium-1", 80, 90));
 
         int choice;
 
@@ -38,10 +38,10 @@ public class DeviceController {
 
             switch (choice) {
                 case 1: {
-                    if (devices.isEmpty()) {
+                    if (model.isEmpty()) {
                         System.out.println("Список устройств пуст");
                     } else {
-                        for (CommunicationDevice device : devices) {
+                        for (CommunicationDevice device : model.getDevices()) {
                             System.out.println(device);
                             view.showDeviceDetails(device);
                             System.out.println();
@@ -57,7 +57,7 @@ public class DeviceController {
                     int type = view.readInt("Тип устройства: ", 1,3);
 
                     String manufacturer = view.readString( "Производитель: ", 1, 30);
-                    String model = view.readString( "Модель: ", 1, 30);
+                    String modelName = view.readString( "Модель: ", 1, 30);
 
                     if (type == 1) {
                         int ram = view.readInt( "RAM: ", 1,128);
@@ -67,7 +67,7 @@ public class DeviceController {
                         double cameraMegaPixels = view.readDouble( "Мегапиксели камеры (1-500): ", 1, 500);
                         int batteryLevel = view.readInt( "Заряд батареи: ", 1,100);
 
-                        devices.add(new Smartphone(manufacturer, model, ram, screenSize, cameraMegaPixels, batteryLevel));
+                        model.addDevice(new Smartphone(manufacturer, modelName, ram, screenSize, cameraMegaPixels, batteryLevel));
                         System.out.println("Смартфон добавлен");
                     }
 
@@ -81,7 +81,7 @@ public class DeviceController {
 
                         int volume = view.readInt( "Громкость: ", 1,100);
 
-                        devices.add(new Radio(manufacturer, model, frequency, band, range, volume));
+                        model.addDevice(new Radio(manufacturer, modelName, frequency, band, range, volume));
                         System.out.println("Радио добавлено");
                     }
 
@@ -94,7 +94,7 @@ public class DeviceController {
 
                         int batteryLevel = view.readInt("Заряд батареи(1-100): ",1,100);
 
-                        devices.add(new SatellitePhone(manufacturer, model, satelliteName, signalStrength, batteryLevel));
+                        model.addDevice(new SatellitePhone(manufacturer, modelName, satelliteName, signalStrength, batteryLevel));
                         System.out.println("Спутниковый телефон добавлен");
                     }
 
@@ -109,7 +109,7 @@ public class DeviceController {
 
                     int deleteId = view.readInt( "Введите ID устройства: ",1, devices.size());
 
-                    boolean removed = devices.removeIf(device -> device.getId() == deleteId);
+                    boolean removed = model.removeDevice(deleteId);
 
                     if (removed) {
                         System.out.println("Устройство удалено");
@@ -124,14 +124,8 @@ public class DeviceController {
                     System.out.print("Введите ID устройства: ");
                     int editId = view.readInt( "Введите ID устройства: ",1, devices.size());
 
-                    CommunicationDevice foundDevice = null;
 
-                    for (CommunicationDevice device : devices) {
-                        if (device.getId() == editId) {
-                            foundDevice = device;
-                            break;
-                        }
-                    }
+                    CommunicationDevice foundDevice = model.findDeviceById(editId);
 
                     if (foundDevice == null) {
                         System.out.println("Устройство не найдено");
@@ -140,10 +134,10 @@ public class DeviceController {
 
                     String manufacturer = view.readString( "Новый производитель: ", 1, 32 );
 
-                    String model = view.readString( "Новая модель: ", 1, 32 );
+                    String modelName = view.readString( "Новая модель: ", 1, 32 );
 
                     foundDevice.setManufacturer(manufacturer);
-                    foundDevice.setModel(model);
+                    foundDevice.setModel(modelName);
 
                     System.out.println("Данные изменены");
                     break;
@@ -152,14 +146,7 @@ public class DeviceController {
                 case 5: {
                     int id = view.readInt( "Введите ID устройства: ",1, devices.size());
 
-                    CommunicationDevice device = null;
-
-                    for (CommunicationDevice d : devices) {
-                        if (d.getId() == id) {
-                            device = d;
-                            break;
-                        }
-                    }
+                    CommunicationDevice device = model.findDeviceById(id);
 
                     if (device == null) {
                         System.out.println("Устройство не найдено");
@@ -345,7 +332,7 @@ public class DeviceController {
                             if (loadedDevices.isEmpty()) {
                                 System.out.println("В файле не найдено устройств.");
                             } else {
-                                devices.addAll(loadedDevices);
+                                model.addAllDevices(loadedDevices);
                                 System.out.println("\nСтатистика чтения");
                                 System.out.println("Количество найденных объектов: " + fileReader.getTotalDevices());
                                 System.out.println("Успешно прочитано свойств: " + fileReader.getSuccessfulProps());
