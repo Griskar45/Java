@@ -24,9 +24,10 @@ public class DeviceFileReader {
             Map<String, String> currentData = new HashMap<>();
             boolean inObject = false;
 
-            //скипаем пустые строки
+
             while ((line = br.readLine()) != null) {
                 line = line.trim();
+                //скипаем пустые строки
                 if (line.isEmpty()) continue;
 
                 // начало нового объекта

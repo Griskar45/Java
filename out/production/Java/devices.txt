@@ -20,7 +20,8 @@ SatelliteName: Iridium-1,
 SignalStrength: 85,
 Battery: 70,
 JunkField: Это лишнее поле, которое должно игнорироваться,
-
+HUI:
 Type: Smartphone,
 Manufacturer: Xiaomi,
 Model: Redmi Note,
+!"Ш!*№?:*?№:*?!::(:(*№:(*;(:
