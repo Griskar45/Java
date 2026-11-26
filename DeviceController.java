@@ -1,7 +1,6 @@
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
-import java.util.ArrayList;
 import java.util.List;
 
 public class DeviceController {
@@ -12,8 +11,6 @@ public class DeviceController {
         this.model = model;
     }
     public void run(){
-        ArrayList<CommunicationDevice> devices = new ArrayList<>();
-
         DeviceFileReader fileReader = new DeviceFileReader();
         String currentFileName = "devices.txt"; // Имя файла по умолчанию
 
@@ -24,36 +21,26 @@ public class DeviceController {
         int choice;
 
         do {
-            System.out.println("\n=== МЕНЮ ===");
-            System.out.println("1. Показать устройства");
-            System.out.println("2. Добавить устройство");
-            System.out.println("3. Удалить устройство");
-            System.out.println("4. Изменить устройство");
-            System.out.println("5. Работа с устройством");
-            System.out.println("6. Прочитать устройства из файла (" + currentFileName + ")");
-            System.out.println("7. Изменить имя файла");
-            System.out.println("0. Выход");
+            view.showMainMenu(currentFileName);
 
             choice = view.readInt("Выберите пункт: ", 0, 7);
 
             switch (choice) {
                 case 1: {
                     if (model.isEmpty()) {
-                        System.out.println("Список устройств пуст");
+                        view.showMessage("Список устройств пуст");
                     } else {
                         for (CommunicationDevice device : model.getDevices()) {
-                            System.out.println(device);
+                            view.showMessage(String.valueOf(device));
                             view.showDeviceDetails(device);
-                            System.out.println();
+                            view.showMessage("");
                         }
                     }
                     break;
                 }
 
                 case 2: {
-                    System.out.println("1. Смартфон");
-                    System.out.println("2. Радио");
-                    System.out.println("3. Спутниковый телефон");
+                    view.showDeviceTypeMenu();
                     int type = view.readInt("Тип устройства: ", 1,3);
 
                     String manufacturer = view.readString( "Производитель: ", 1, 30);
@@ -68,7 +55,7 @@ public class DeviceController {
                         int batteryLevel = view.readInt( "Заряд батареи: ", 1,100);
 
                         model.addDevice(new Smartphone(manufacturer, modelName, ram, screenSize, cameraMegaPixels, batteryLevel));
-                        System.out.println("Смартфон добавлен");
+                        view.showMessage("Смартфон добавлен");
                     }
 
                     else if (type == 2) {
@@ -82,7 +69,7 @@ public class DeviceController {
                         int volume = view.readInt( "Громкость: ", 1,100);
 
                         model.addDevice(new Radio(manufacturer, modelName, frequency, band, range, volume));
-                        System.out.println("Радио добавлено");
+                        view.showMessage("Радио добавлено");
                     }
 
                     else if (type == 3) {
@@ -95,11 +82,11 @@ public class DeviceController {
                         int batteryLevel = view.readInt("Заряд батареи(1-100): ",1,100);
 
                         model.addDevice(new SatellitePhone(manufacturer, modelName, satelliteName, signalStrength, batteryLevel));
-                        System.out.println("Спутниковый телефон добавлен");
+                        view.showMessage("Спутниковый телефон добавлен");
                     }
 
                     else {
-                        System.out.println("Нет такого типа");
+                        view.showMessage("Нет такого типа");
                     }
 
                     break;
@@ -107,28 +94,27 @@ public class DeviceController {
 
                 case 3: {
 
-                    int deleteId = view.readInt( "Введите ID устройства: ",1, devices.size());
+                    int deleteId = view.readInt( "Введите ID устройства: ",1, Integer.MAX_VALUE);
 
                     boolean removed = model.removeDevice(deleteId);
 
                     if (removed) {
-                        System.out.println("Устройство удалено");
+                        view.showMessage("Устройство удалено");
                     } else {
-                        System.out.println("Устройство не найдено");
+                        view.showMessage("Устройство не найдено");
                     }
 
                     break;
                 }
 
                 case 4: {
-                    System.out.print("Введите ID устройства: ");
-                    int editId = view.readInt( "Введите ID устройства: ",1, devices.size());
+                    int editId = view.readInt( "Введите ID устройства: ",1, Integer.MAX_VALUE);
 
 
                     CommunicationDevice foundDevice = model.findDeviceById(editId);
 
                     if (foundDevice == null) {
-                        System.out.println("Устройство не найдено");
+                        view.showMessage("Устройство не найдено");
                         break;
                     }
 
@@ -139,55 +125,25 @@ public class DeviceController {
                     foundDevice.setManufacturer(manufacturer);
                     foundDevice.setModel(modelName);
 
-                    System.out.println("Данные изменены");
+                    view.showMessage("Данные изменены");
                     break;
                 }
 
                 case 5: {
-                    int id = view.readInt( "Введите ID устройства: ",1, devices.size());
+                    int id = view.readInt( "Введите ID устройства: ",1, Integer.MAX_VALUE);
 
                     CommunicationDevice device = model.findDeviceById(id);
 
                     if (device == null) {
-                        System.out.println("Устройство не найдено");
+                        view.showMessage("Устройство не найдено");
                         break;
                     }
 
                     int action;
 
                     do {
-                        System.out.println("\nУстройство: " + device);
-                        view.showDeviceDetails(device);
-                        System.out.println("1. Включить");
-                        System.out.println("2. Выключить");
-                        System.out.println("3. Подключиться к сети");
-                        System.out.println("4. Отключиться от сети");
-                        System.out.println("5. Добавить контакт");
-                        System.out.println("6. Удалить контакт");
-                        System.out.println("7. Показать контакты");
-                        System.out.println("8. Отправить сообщение");
 
-                        if (device instanceof Smartphone) {
-                            System.out.println("9. Случайный заряд батареи");
-                            System.out.println("10. Потратить заряд");
-                            System.out.println("11. Зарядить телефон");
-                        }
-
-                        else if (device instanceof Radio) {
-                            System.out.println("9. Увеличить громкость");
-                            System.out.println("10. Уменьшить громкость");
-                            System.out.println("11. Случайная громкость");
-                            System.out.println("12. Изменить частоту");
-                        }
-
-                        else if (device instanceof SatellitePhone) {
-                            System.out.println("9. Случайный уровень сигнала");
-                            System.out.println("10. Случайный заряд батареи");
-                            System.out.println("11. Отправить SOS");
-                            System.out.println("12. Отменить SOS");
-                        }
-
-                        System.out.println("0. Назад");
+                        view.showDeviceActionMenu(device);
 
                         action = view.readInt( "Выберите действие: ",0, 12);
 
@@ -314,7 +270,7 @@ public class DeviceController {
                                 break;
 
                             default:
-                                System.out.println("Нет такого действия");
+                                view.showMessage("Нет такого действия");
                         }
 
                     } while (action != 0);
@@ -322,7 +278,7 @@ public class DeviceController {
                     break;
                 }
                 case 6 : {
-                    System.out.println("Чтение из файла: " + currentFileName);
+                    view.showMessage("Чтение из файла: " + currentFileName);
                     try(Reader reader = new FileReader(currentFileName)) {
 
 
@@ -330,33 +286,33 @@ public class DeviceController {
 
                         if (loadedDevices != null) {
                             if (loadedDevices.isEmpty()) {
-                                System.out.println("В файле не найдено устройств.");
+                                view.showMessage("В файле не найдено устройств.");
                             } else {
                                 model.addAllDevices(loadedDevices);
-                                System.out.println("\nСтатистика чтения");
-                                System.out.println("Количество найденных объектов: " + fileReader.getTotalDevices());
-                                System.out.println("Успешно прочитано свойств: " + fileReader.getSuccessfulProps());
-                                System.out.println("Не найдено свойств: " + fileReader.getMissingProps());
-                                System.out.println("Объекты добавлены в общий список.");
+                                view.showMessage("\nСтатистика чтения");
+                                view.showMessage("Количество найденных объектов: " + fileReader.getTotalDevices());
+                                view.showMessage("Успешно прочитано свойств: " + fileReader.getSuccessfulProps());
+                                view.showMessage("Не найдено свойств: " + fileReader.getMissingProps());
+                                view.showMessage("Объекты добавлены в общий список.");
                             }
                         }
                     } catch (IOException e){
-                        System.out.println("Не удалось открыть файл: " + e.getMessage());
+                        view.showMessage("Не удалось открыть файл: " + e.getMessage());
                     }
                     break;
                 }
                 case 7: {
                     currentFileName = view.readString( "Введите новое имя файла (например, data.txt): ", 1, 100);
-                    System.out.println("Имя файла успешно изменено на: " + currentFileName);
+                    view.showMessage("Имя файла успешно изменено на: " + currentFileName);
                     break;
                 }
 
                 case 0:
-                    System.out.println("Выход");
+                    view.showMessage("Выход");
                     break;
 
                 default:
-                    System.out.println("Нет такого пункта");
+                    view.showMessage("Нет такого пункта");
             }
 
         } while (choice != 0);

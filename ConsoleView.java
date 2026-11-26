@@ -79,4 +79,59 @@ public class ConsoleView {
             }
         }
     }
+    public void showMainMenu(String currentFileName) {
+        System.out.println("\n=== МЕНЮ ===");
+        System.out.println("1. Показать устройства");
+        System.out.println("2. Добавить устройство");
+        System.out.println("3. Удалить устройство");
+        System.out.println("4. Изменить устройство");
+        System.out.println("5. Работа с устройством");
+        System.out.println("6. Прочитать устройства из файла (" + currentFileName + ")");
+        System.out.println("7. Изменить имя файла");
+        System.out.println("0. Выход");
+    }
+    public void showDeviceTypeMenu(){
+        System.out.println("1. Смартфон");
+        System.out.println("2. Радио");
+        System.out.println("3. Спутниковый телефон");
+    }
+
+    public void showDeviceActionMenu(CommunicationDevice device) {
+        System.out.println("\nУстройство: " + device);
+        showDeviceDetails(device);
+        System.out.println("1. Включить");
+        System.out.println("2. Выключить");
+        System.out.println("3. Подключиться к сети");
+        System.out.println("4. Отключиться от сети");
+        System.out.println("5. Добавить контакт");
+        System.out.println("6. Удалить контакт");
+        System.out.println("7. Показать контакты");
+        System.out.println("8. Отправить сообщение");
+
+        if (device instanceof Smartphone) {
+            System.out.println("9. Случайный заряд батареи");
+            System.out.println("10. Потратить заряд");
+            System.out.println("11. Зарядить телефон");
+        }
+
+        else if (device instanceof Radio) {
+            System.out.println("9. Увеличить громкость");
+            System.out.println("10. Уменьшить громкость");
+            System.out.println("11. Случайная громкость");
+            System.out.println("12. Изменить частоту");
+        }
+
+        else if (device instanceof SatellitePhone) {
+            System.out.println("9. Случайный уровень сигнала");
+            System.out.println("10. Случайный заряд батареи");
+            System.out.println("11. Отправить SOS");
+            System.out.println("12. Отменить SOS");
+        }
+
+        System.out.println("0. Назад");
+    }
+    public void showMessage(String message){
+        System.out.println(message);
+    }
+
 }
