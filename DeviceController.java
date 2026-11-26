@@ -6,8 +6,10 @@ import java.util.List;
 
 public class DeviceController {
     private final ConsoleView view;
-    public DeviceController(ConsoleView view){
+    private final DeviceModel model;
+    public DeviceController(ConsoleView view, DeviceModel model){
         this.view = view;
+        this.model = model;
     }
     public void run(){
         ArrayList<CommunicationDevice> devices = new ArrayList<>();
