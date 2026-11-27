@@ -27,15 +27,7 @@ public class DeviceController {
 
             switch (choice) {
                 case 1: {
-                    if (model.isEmpty()) {
-                        view.showMessage("Список устройств пуст");
-                    } else {
-                        for (CommunicationDevice device : model.getDevices()) {
-                            view.showMessage(String.valueOf(device));
-                            view.showDeviceDetails(device);
-                            view.showMessage("");
-                        }
-                    }
+                    view.showDevices(model.getDevices());
                     break;
                 }
 
@@ -316,5 +308,68 @@ public class DeviceController {
             }
 
         } while (choice != 0);
+    }
+    public void run(String[] args){
+        if (args.length == 0){
+            run();
+        }
+        else {
+            String command = args[0];
+            switch (command){
+                case "--show":
+                    if (args.length != 2){
+                        view.showMessage("Нужно: --show имя_файла");
+                        return;
+                    }
+
+                    String fileName = args[1];
+                    view.showMessage("Чтение файла :" + fileName);
+                    List<CommunicationDevice> loadedDevices = readDevices(fileName);
+                    if (loadedDevices == null){
+                        return;
+                    }
+                    view.showDevices(loadedDevices);
+
+                    break;
+                case "--watch":
+                    if (args.length != 3){
+                        view.showMessage("Нужно: --watch имя_файла число");
+                        return;
+                    }
+                    String watchFileName = args[1];
+                    int interval;
+                    try {
+                        interval = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e){
+                        view.showMessage("Введите число");
+                        return;
+                    }
+                    if (interval <= 0){
+                        view.showMessage("Интервал должен быть больше нуля");
+                        return;
+                    }
+
+
+                    view.showMessage("Имя файла: " + watchFileName + "\nИнтервал: " + interval + " секунд");
+                    break;
+                case "--help":
+                    view.showMessage(command);
+                    break;
+
+                default:
+                    view.showMessage("Неизвестная команда");
+                    break;
+            }
+        }
+
+    }
+    private List<CommunicationDevice> readDevices(String fileName){
+        DeviceFileReader fileReader = new DeviceFileReader();
+        try (Reader reader = new FileReader(fileName)){
+            return fileReader.readFromFile(reader);
+        } catch (IOException e){
+            view.showMessage(e.getMessage());
+            return null;
+        }
     }
 }

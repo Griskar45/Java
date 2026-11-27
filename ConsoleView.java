@@ -1,3 +1,4 @@
+import java.util.List;
 import java.util.Scanner;
 
 
@@ -12,19 +13,20 @@ public class ConsoleView {
             System.out.println("RAM: " + phone.getRam() + " ГБ");
             System.out.println("Размер экрана: " + phone.getScreenSize() + " дюйма");
             System.out.println("Камера: " + phone.getCameraMegaPixels() + " Мп");
-            System.out.println("Заряд батареи: " + phone.getBatteryLevel() + "%");
+            System.out.println("Заряд батареи: " + phone.getBatteryLevel() + "%\n");
+
         } else if (device instanceof Radio) {
             Radio radio = (Radio) device;
             System.out.println("Частота: " + radio.getFrequency() + " МГц");
             System.out.println("Диапазон: " + radio.getBand());
             System.out.println("Дальность: " + radio.getRange());
-            System.out.println("Громкость: " + radio.getVolume());
+            System.out.println("Громкость: " + radio.getVolume() + "\n");
         } else if (device instanceof SatellitePhone) {
             SatellitePhone phone = (SatellitePhone) device;
             System.out.println("Спутник: " + phone.getSatelliteName());
             System.out.println("Уровень сигнала: " + phone.getSignalStrength() + "%");
             System.out.println("Заряд батареи: " + phone.getBatteryLevel() + "%");
-            System.out.println("Режим SOS: " + (phone.isEmergencyMode() ? "включен" : "выключен"));
+            System.out.println("Режим SOS: " + (phone.isEmergencyMode() ? "включен\n" : "выключен\n"));
         }
     }
     public int readInt(String text, int min, int max) {
@@ -132,6 +134,16 @@ public class ConsoleView {
     }
     public void showMessage(String message){
         System.out.println(message);
+    }
+    public void showDevices(List<CommunicationDevice> devices){
+        if(devices.isEmpty()){
+            showMessage("Список пуст");
+            return;
+        }
+        for(CommunicationDevice device: devices){
+            showMessage(device.toString());
+            showDeviceDetails(device);
+        }
     }
 
 }

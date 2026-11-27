@@ -29,9 +29,11 @@ public class DeviceModel {
     public void addAllDevices(List<CommunicationDevice> newDevices) {
         devices.addAll(newDevices);
     }
-
     public void clearDevices() {
         devices.clear();
     }
-
+    public void replaceDevices(List<CommunicationDevice> newDevices){
+        clearDevices();
+        
+    }
 }
