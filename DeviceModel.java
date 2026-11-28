@@ -34,6 +34,6 @@ public class DeviceModel {
     }
     public void replaceDevices(List<CommunicationDevice> newDevices){
         clearDevices();
-        
+        addAllDevices(newDevices);
     }
 }

@@ -25,3 +25,10 @@ Type: Smartphone,
 Manufacturer: Xiaomi,
 Model: Redmi Note,
 !"Ш!*№?:*?№:*?!::(:(*№:(*;(:
+dfsdfsdfs
+Type: SatellitePhone,
+Manufacturer: Irasdsdfum,
+Model: 9575 Extreme,
+SatelliteName: Iridium-1,
+SignalStrength: 85,
+Battery: 70,

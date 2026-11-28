@@ -2,6 +2,8 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 public class DeviceController {
     private final ConsoleView view;
@@ -348,10 +350,27 @@ public class DeviceController {
                         view.showMessage("Интервал должен быть больше нуля");
                         return;
                     }
-
-
                     view.showMessage("Имя файла: " + watchFileName + "\nИнтервал: " + interval + " секунд");
+                    watchDevices(watchFileName, interval);
                     break;
+
+                case "--replace":
+                    if (args.length != 2){
+                        view.showMessage("Нужно: --replace имя_файла");
+                        return;
+                    }
+                    String replaceFileName = args[1];
+                    loadedDevices = readDevices(replaceFileName);
+                    if (loadedDevices == null){
+                        return;
+                    }
+
+                    model.replaceDevices(loadedDevices);
+                    view.showMessage("Замена проведена успешоно");
+                    view.showDevices(model.getDevices());
+                    break;
+
+
                 case "--help":
                     view.showMessage(command);
                     break;
@@ -372,4 +391,85 @@ public class DeviceController {
             return null;
         }
     }
+    private void watchDevices(String fileName, int interval) {
+
+        Map<String, String> previousSnapshot = null;
+
+        while (true) {
+            view.showMessage("Чтение файла: " + fileName);
+
+            List<CommunicationDevice> loadedDevices =
+                    readDevices(fileName);
+
+            if (loadedDevices != null) {
+
+                Map<String, String> currentSnapshot =
+                        createSnapshot(loadedDevices);
+
+                if (previousSnapshot == null) {
+                    view.showMessage("Первое чтение файла");
+
+                    model.replaceDevices(loadedDevices);
+                    view.showDevices(model.getDevices());
+
+                } else if (!currentSnapshot.equals(previousSnapshot)) {
+
+                    view.showMessage("Обнаружены изменения!");
+
+                    model.replaceDevices(loadedDevices);
+                    view.showDevices(model.getDevices());
+
+                } else {
+                    view.showMessage("Изменений нет");
+                }
+
+                previousSnapshot = currentSnapshot;
+            }
+
+            try {
+                Thread.sleep(interval * 1000L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+    private Map<String, String> createSnapshot(List<CommunicationDevice> devices) {
+
+        Map<String, String> snapshot = new LinkedHashMap<>();
+
+        for (int i = 0; i < devices.size(); i++) {
+
+            CommunicationDevice device = devices.get(i);
+            String key = (i + 1) + ".";
+
+            snapshot.put(key + "Type", device.getClass().getSimpleName());
+            snapshot.put(key + "Manufacturer", device.getManufacturer());
+            snapshot.put(key + "Model", device.getModel());
+
+            if (device instanceof Smartphone phone) {
+                snapshot.put(key + "RAM", String.valueOf(phone.getRam()));
+                snapshot.put(key + "ScreenSize", String.valueOf(phone.getScreenSize()));
+                snapshot.put(key + "CameraMegaPixels", String.valueOf(phone.getCameraMegaPixels()));
+                snapshot.put(key + "BatteryLevel", String.valueOf(phone.getBatteryLevel()));
+
+            } else if (device instanceof Radio radio) {
+                snapshot.put(key + "Frequency", String.valueOf(radio.getFrequency()));
+                snapshot.put(key + "Band", radio.getBand());
+                snapshot.put(key + "Range", String.valueOf(radio.getRange()));
+                snapshot.put(key + "Volume", String.valueOf(radio.getVolume()));
+
+            } else if (device instanceof SatellitePhone phone) {
+                snapshot.put(key + "SatelliteName",
+                        phone.getSatelliteName());
+                snapshot.put(key + "SignalStrength",
+                        String.valueOf(phone.getSignalStrength()));
+                snapshot.put(key + "BatteryLevel",
+                        String.valueOf(phone.getBatteryLevel()));
+            }
+        }
+
+        return snapshot;
+    }
+
 }
