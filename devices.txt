@@ -18,7 +18,7 @@ Manufacturer: Iridium,
 Model: 9575 Extreme,
 SatelliteName: Iridium-1,
 SignalStrength: 85,
-Battery: 70,
+Battery: 32,
 JunkField: Это лишнее поле, которое должно игнорироваться,
 HUI:
 Type: Smartphone,

@@ -4,6 +4,9 @@ import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import java.util.LinkedHashMap;
+import java.util.Objects;
+import java.util.Set;
+import java.util.LinkedHashSet;
 
 public class DeviceController {
     private final ConsoleView view;
@@ -415,7 +418,7 @@ public class DeviceController {
                 } else if (!currentSnapshot.equals(previousSnapshot)) {
 
                     view.showMessage("Обнаружены изменения!");
-
+                    showChanges(previousSnapshot, currentSnapshot);
                     model.replaceDevices(loadedDevices);
                     view.showFileDevices(model.getDevices());
 
@@ -470,6 +473,21 @@ public class DeviceController {
         }
 
         return snapshot;
+    }
+    private void showChanges(Map<String, String> previousSnapshot,
+                                     Map<String, String> currentSnapshot){
+        Set<String> keys = new LinkedHashSet<>();
+        keys.addAll(previousSnapshot.keySet());
+        keys.addAll(currentSnapshot.keySet());
+        for (String key: keys) {
+
+            String oldValue = previousSnapshot.get(key);
+            String newValue = currentSnapshot.get(key);
+
+            if (!Objects.equals(oldValue, newValue)) {
+                view.showMessage(key+ ": " + oldValue + " -> " + newValue);
+            }
+        }
     }
 
 }
