@@ -27,7 +27,7 @@ Model: Redmi Note,
 !"Ш!*№?:*?№:*?!::(:(*№:(*;(:
 dfsdfsdfs
 Type: SatellitePhone,
-Manufacturer: Irasdsdfum,
+Manufacturer: Iasdadffaf,
 Model: 9575 Extreme,
 SatelliteName: Iridium-1,
 SignalStrength: 85,

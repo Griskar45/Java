@@ -145,5 +145,18 @@ public class ConsoleView {
             showDeviceDetails(device);
         }
     }
+    public void showFileDevices(List<CommunicationDevice> devices) {
+        if (devices.isEmpty()) {
+            showMessage("Список пуст");
+            return;
+        }
 
+        for (int i = 0; i < devices.size(); i++) {
+            CommunicationDevice device = devices.get(i);
+
+            showMessage("ID: " + (i + 1) + ", тип: " + device.getClass().getSimpleName());
+
+            showDeviceDetails(device);
+        }
+    }
 }

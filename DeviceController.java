@@ -410,14 +410,14 @@ public class DeviceController {
                     view.showMessage("Первое чтение файла");
 
                     model.replaceDevices(loadedDevices);
-                    view.showDevices(model.getDevices());
+                    view.showFileDevices(model.getDevices());
 
                 } else if (!currentSnapshot.equals(previousSnapshot)) {
 
                     view.showMessage("Обнаружены изменения!");
 
                     model.replaceDevices(loadedDevices);
-                    view.showDevices(model.getDevices());
+                    view.showFileDevices(model.getDevices());
 
                 } else {
                     view.showMessage("Изменений нет");
