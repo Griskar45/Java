@@ -159,4 +159,17 @@ public class ConsoleView {
             showDeviceDetails(device);
         }
     }
+    public void showHelp() {
+        showMessage("СПРАВКА");
+        showMessage("--show <файл> - разовый вывод устройств");
+        showMessage("--replace <источник> <назначение> - замена файла");
+        showMessage("--watch <файл> <интервал> - циклический вывод");
+        showMessage("--csv <файл> <интервал> - запись изменений в CSV");
+        showMessage("--menu - интерактивное меню ЛР4");
+        showMessage("--help - справка");
+        showMessage("");
+        showMessage("Интервал указывается в секундах.");
+        showMessage("Журнал изменений: changes.csv");
+        showMessage("Остановка циклических режимов: Ctrl+C");
+    }
 }

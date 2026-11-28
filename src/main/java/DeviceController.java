@@ -7,6 +7,9 @@ import java.util.LinkedHashMap;
 import java.util.Objects;
 import java.util.Set;
 import java.util.LinkedHashSet;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public class DeviceController {
     private final ConsoleView view;
@@ -147,19 +150,19 @@ public class DeviceController {
                         switch (action) {
 
                             case 1:
-                                device.turnOn();
+                                view.showMessage(device.turnOn());
                                 break;
 
                             case 2:
-                                device.turnOff();
+                                view.showMessage(device.turnOff());
                                 break;
 
                             case 3:
-                                device.connect();
+                                view.showMessage(device.connect());
                                 break;
 
                             case 4:
-                                device.disconnect();
+                                view.showMessage(device.disconnect());
                                 break;
 
                             case 5: {
@@ -320,9 +323,19 @@ public class DeviceController {
         }
         else {
             String command = args[0];
-            switch (command){
-                case "--show":
-                    if (args.length != 2){
+            switch (command) {
+                case "--menu": {
+                    if (args.length != 1) {
+                        view.showMessage("Нужно: --menu");
+                        return;
+                    }
+
+                    run();
+                    break;
+                }
+
+                case "--show": {
+                    if (args.length != 2) {
                         view.showMessage("Нужно: --show имя_файла");
                         return;
                     }
@@ -330,14 +343,15 @@ public class DeviceController {
                     String fileName = args[1];
                     view.showMessage("Чтение файла :" + fileName);
                     List<CommunicationDevice> loadedDevices = readDevices(fileName);
-                    if (loadedDevices == null){
+                    if (loadedDevices == null) {
                         return;
                     }
                     view.showDevices(loadedDevices);
 
                     break;
-                case "--watch":
-                    if (args.length != 3){
+                }
+                case "--watch":{
+                    if (args.length != 3) {
                         view.showMessage("Нужно: --watch имя_файла число");
                         return;
                     }
@@ -345,41 +359,76 @@ public class DeviceController {
                     int interval;
                     try {
                         interval = Integer.parseInt(args[2]);
-                    } catch (NumberFormatException e){
+                    } catch (NumberFormatException e) {
                         view.showMessage("Введите число");
                         return;
                     }
-                    if (interval <= 0){
+                    if (interval <= 0) {
                         view.showMessage("Интервал должен быть больше нуля");
                         return;
                     }
                     view.showMessage("Имя файла: " + watchFileName + "\nИнтервал: " + interval + " секунд");
                     watchDevices(watchFileName, interval);
                     break;
-
-                case "--replace":
-                    if (args.length != 2){
-                        view.showMessage("Нужно: --replace имя_файла");
-                        return;
-                    }
-                    String replaceFileName = args[1];
-                    loadedDevices = readDevices(replaceFileName);
-                    if (loadedDevices == null){
+                }
+                case "--replace": {
+                    if (args.length != 3) {
+                        view.showMessage(
+                                "Нужно: --replace исходный_файл целевой_файл");
                         return;
                     }
 
-                    model.replaceDevices(loadedDevices);
-                    view.showMessage("Замена проведена успешоно");
-                    view.showDevices(model.getDevices());
+                    try {
+                        Path source = Path.of(args[1]);
+                        Path target = Path.of(args[2]);
+
+                        Files.copy(source, target,
+                                StandardCopyOption.REPLACE_EXISTING);
+
+                        view.showMessage("Файл успешно заменён");
+
+                    } catch (IOException e) {
+                        view.showMessage("Ошибка замены файла: "
+                                + e.getMessage());
+                    }
+
                     break;
+                }
+                case "--csv": {
+                    if (args.length != 3) {
+                        view.showMessage(
+                                "Нужно: --csv имя_файла интервал");
+                        return;
+                    }
 
+                    String csvFileName = args[1];
+                    int csvInterval;
+
+                    try {
+                        csvInterval = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                        view.showMessage("Введите целое число");
+                        return;
+                    }
+
+                    if (csvInterval <= 0) {
+                        view.showMessage(
+                                "Интервал должен быть больше нуля");
+                        return;
+                    }
+
+                    logDevices(csvFileName, csvInterval);
+                    break;
+                }
 
                 case "--help":
-                    view.showMessage(command);
+
+                    view.showHelp();
                     break;
 
                 default:
                     view.showMessage("Неизвестная команда");
+                    view.showHelp();
                     break;
             }
         }
@@ -394,9 +443,16 @@ public class DeviceController {
             return null;
         }
     }
-    private void watchDevices(String fileName, int interval) {
+    private void logDevices(String fileName, int interval) {
 
         Map<String, String> previousSnapshot = null;
+        CsvLogger logger = new CsvLogger("changes.csv");
+        try {
+            logger.initialize();
+        } catch (IOException e){
+            view.showMessage("Ошибка создания CSV: " + e.getMessage());
+            return;
+        }
 
         while (true) {
             view.showMessage("Чтение файла: " + fileName);
@@ -418,7 +474,7 @@ public class DeviceController {
                 } else if (!currentSnapshot.equals(previousSnapshot)) {
 
                     view.showMessage("Обнаружены изменения!");
-                    showChanges(previousSnapshot, currentSnapshot);
+                    showChanges(previousSnapshot, currentSnapshot, fileName, logger);
                     model.replaceDevices(loadedDevices);
                     view.showFileDevices(model.getDevices());
 
@@ -427,6 +483,28 @@ public class DeviceController {
                 }
 
                 previousSnapshot = currentSnapshot;
+            }
+
+            try {
+                Thread.sleep(interval * 1000L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+    private void watchDevices(String fileName, int interval) {
+
+        while (true) {
+
+            view.showMessage("Чтение файла: " + fileName);
+
+            List<CommunicationDevice> loadedDevices =
+                    readDevices(fileName);
+
+            if (loadedDevices != null) {
+                model.replaceDevices(loadedDevices);
+                view.showFileDevices(model.getDevices());
             }
 
             try {
@@ -475,7 +553,8 @@ public class DeviceController {
         return snapshot;
     }
     private void showChanges(Map<String, String> previousSnapshot,
-                                     Map<String, String> currentSnapshot){
+                                     Map<String, String> currentSnapshot, String fileName,
+                                        CsvLogger logger){
         Set<String> keys = new LinkedHashSet<>();
         keys.addAll(previousSnapshot.keySet());
         keys.addAll(currentSnapshot.keySet());
@@ -486,6 +565,11 @@ public class DeviceController {
 
             if (!Objects.equals(oldValue, newValue)) {
                 view.showMessage(key+ ": " + oldValue + " -> " + newValue);
+                try {
+                    logger.logChange(fileName,key,oldValue,newValue);
+                } catch (IOException e){
+                    view.showMessage("Ошибка записи в CSV: " + e.getMessage());
+                }
             }
         }
     }

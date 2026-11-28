@@ -42,68 +42,67 @@ public abstract class CommunicationDevice {
     public void setModel(String model) {
         this.model = model;
     }
-    public void turnOn(){
-        if (isTurnedOn()){
-            System.out.println("Устройство уже включено");
-        }
-        else {
+    public String turnOn() {
+        if (turnedOn) {
+            return ("Устройство уже включено");
+        } else {
             turnedOn = true;
-            System.out.println("Устройство включено");
+            return ("Устройство включено");
         }
     }
-    public void turnOff(){
+    public String turnOff(){
         if (!isTurnedOn()){
-            System.out.println("Устройство уже выключено");
+            return ("Устройство уже выключено");
         }
         else {
             turnedOn = false;
             connected = false;
-            System.out.println("Устройство выключено");
+            return ("Устройство выключено");
         }
     }
-    public void connect(){
+    public String connect(){
         if(!isTurnedOn()){
-            System.out.println("Подключиться нельзя");
+            return ("Подключиться нельзя");
         }
         else{
          if (isConnected()){
-             System.out.println("Уже подключено");
+             return ("Уже подключено");
          }
          else{
              connected = true;
-             System.out.println("Устройство подключено");
+             return ("Устройство подключено");
          }
         }
     }
-    public void disconnect(){
+    public String disconnect(){
         if(!connected){
-            System.out.println("Уже отключено");
+            return("Уже отключено");
         }
         else{
             connected = false;
-            System.out.println("Устройство отключено");
+            return("Устройство отключено");
         }
     }
     public boolean hasContact(Contact contact){
         return contacts.contains(contact);
     }
-    public void addContact(Contact contact){
+    public String addContact(Contact contact){
         if (hasContact(contact)){
-            System.out.println("Контакт уже существует");
+            return("Контакт уже существует");
         }
         else {
             contacts.add(contact);
-            System.out.println("Контакт добавлен");
+            return("Контакт добавлен");
         }
     }
 
-    public void removeContact(String name){
+    public String removeContact(String name){
 
         boolean removed = contacts.removeIf(c -> c.name().equalsIgnoreCase(name));
         if (removed) {
-            System.out.println("Контакт " + name + " удален.");
+            return("Контакт " + name + " удален.");
         } else {
-            System.out.println("Контакт не найден.");
+            return("Контакт не найден.");
         }
     }
     public void showContacts(){
