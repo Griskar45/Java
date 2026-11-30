@@ -1,11 +1,13 @@
-CsvLogger.class
 DeviceFileReader.class
-Main.class
 Radio.class
+Client.class
+Smartphone.class
+CsvLogger.class
+Main.class
 CommunicationDevice.class
 DeviceController.class
+Server.class
 DeviceModel.class
-Smartphone.class
 Contact.class
 ConsoleView.class
 SatellitePhone.class
