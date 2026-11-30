@@ -6,6 +6,9 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.util.Arrays;
 import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public class Server {
     public static void main(String[] args) {
@@ -52,7 +55,22 @@ public class Server {
                         output.writeBoolean(success);
                         output.writeUTF(response);
 
-                    } else {
+                    } else if (consArgs.length == 3 && consArgs[0].equals("--replace")) {
+
+                        try {
+                            Path source = Path.of(consArgs[1]);
+                            Path target = Path.of(consArgs[2]);
+
+                            Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+
+                            output.writeBoolean(true);
+                            output.writeUTF("Файл успешно заменён");
+
+                        } catch (IOException e) {
+                            output.writeBoolean(false);
+                            output.writeUTF("Ошибка замены файла: " + e.getMessage());
+                        }
+                    }  else {
                         output.writeBoolean(false);
                         output.writeUTF("Неизвестная или некорректная команда");
                     }
