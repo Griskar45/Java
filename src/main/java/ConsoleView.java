@@ -49,8 +49,7 @@ public class ConsoleView {
     }
     public int readInt(String text, int min, int max) {
         while (true) {
-            System.out.print(text);
-            String input = scanner.nextLine().trim();
+            String input = readLine(text).trim();
 
             try {
                 int value = Integer.parseInt(input);
@@ -68,8 +67,7 @@ public class ConsoleView {
     }
     public double readDouble(String text, double min, double max) {
         while (true) {
-            System.out.print(text);
-            String input = scanner.nextLine().trim().replace(',', '.');
+            String input = readLine(text).trim().replace(',', '.');
 
             try {
                 double value = Double.parseDouble(input);
@@ -88,7 +86,7 @@ public class ConsoleView {
     public String readString(String text, int minLength, int maxLength) {
         while (true) {
             System.out.print(text);
-            String value = scanner.nextLine().trim();
+            String value = readLine(text).trim();
 
             if (value.length() < minLength) {
                 showMessage("Слишком короткое значение");
@@ -162,6 +160,20 @@ public class ConsoleView {
             output.writeUTF(type);
             output.writeUTF(message);
             output.flush();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+    public String readLine(String text) {
+        if (input == null) {
+            System.out.print(text);
+            return scanner.nextLine();
+        }
+
+        sendMenuMessage("INPUT", text);
+
+        try {
+            return input.readUTF();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
