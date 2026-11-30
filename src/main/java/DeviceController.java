@@ -167,18 +167,18 @@ public class DeviceController {
 
                             case 5: {
                                 String contact = view.readString( "Введите контакт: ", 1,32);
-                                device.addContact(new Contact(contact));
+                                view.showMessage(device.addContact(new Contact(contact)));
                                 break;
                             }
 
                             case 6: {
                                 String contact = view.readString( "Введите контакт: ", 1,32);
-                                device.removeContact(contact);
+                                view.showMessage(device.removeContact(contact));
                                 break;
                             }
 
                             case 7:
-                                device.showContacts();
+                                view.showContacts(device.getContacts());
                                 break;
 
                             case 8: {
@@ -187,24 +187,24 @@ public class DeviceController {
 
                                 String message = view.readString( "Сообщение: ", 1,32);
 
-                                device.sendMessage(new Contact(contact), message);
+                                view.showMessage(device.sendMessage(new Contact(contact), message));
                                 break;
                             }
 
                             case 9: {
                                 if (device instanceof Smartphone) {
                                     Smartphone phone = (Smartphone) device;
-                                    phone.randomizeBatteryLevel();
+                                    view.showMessage(phone.randomizeBatteryLevel());
                                 }
 
                                 else if (device instanceof Radio) {
                                     Radio radio = (Radio) device;
-                                    radio.volumeUp();
+                                    view.showMessage(radio.volumeUp());
                                 }
 
                                 else if (device instanceof SatellitePhone) {
                                     SatellitePhone phone = (SatellitePhone) device;
-                                    phone.randomizeSignalStrength();
+                                    view.showMessage(phone.randomizeSignalStrength());
                                 }
 
                                 break;
@@ -213,17 +213,17 @@ public class DeviceController {
                             case 10: {
                                 if (device instanceof Smartphone) {
                                     Smartphone phone = (Smartphone) device;
-                                    phone.useBattery();
+                                    view.showMessage(phone.useBattery());
                                 }
 
                                 else if (device instanceof Radio) {
                                     Radio radio = (Radio) device;
-                                    radio.volumeDown();
+                                    view.showMessage(radio.volumeDown());
                                 }
 
                                 else if (device instanceof SatellitePhone) {
                                     SatellitePhone phone = (SatellitePhone) device;
-                                    phone.randomizeBatteryLevel();
+                                    view.showMessage(phone.randomizeBatteryLevel());
                                 }
 
                                 break;
@@ -232,17 +232,17 @@ public class DeviceController {
                             case 11: {
                                 if (device instanceof Smartphone) {
                                     Smartphone phone = (Smartphone) device;
-                                    phone.chargeBattery();
+                                    view.showMessage(phone.chargeBattery());
                                 }
 
                                 else if (device instanceof Radio) {
                                     Radio radio = (Radio) device;
-                                    radio.randomizeVolume();
+                                    view.showMessage(radio.randomizeVolume());
                                 }
 
                                 else if (device instanceof SatellitePhone) {
                                     SatellitePhone phone = (SatellitePhone) device;
-                                    phone.sendSOS();
+                                    view.showMessage(phone.sendSOS());
                                 }
 
                                 break;
@@ -255,12 +255,12 @@ public class DeviceController {
 
                                     double frequency = view.readDouble("Новая частота: ",1,1000);
 
-                                    radio.tuneFrequency(frequency);
+                                    view.showMessage(radio.tuneFrequency(frequency));
                                 }
 
                                 else if (device instanceof SatellitePhone) {
                                     SatellitePhone phone = (SatellitePhone) device;
-                                    phone.cancelSOS();
+                                    view.showMessage(phone.cancelSOS());
                                 }
 
                                 break;
@@ -297,7 +297,7 @@ public class DeviceController {
                             }
                         }
                     } catch (IOException e){
-                        view.showMessage("Не удалось открыть файл: " + e.getMessage());
+                        view.showMessage("Ошибка при чтении файла: " + e.getMessage());
                     }
                     break;
                 }
@@ -439,7 +439,7 @@ public class DeviceController {
         try (Reader reader = new FileReader(fileName)){
             return fileReader.readFromFile(reader);
         } catch (IOException e){
-            view.showMessage(e.getMessage());
+            view.showMessage("Ошибка при чтении файла: " + e.getMessage());
             return null;
         }
     }

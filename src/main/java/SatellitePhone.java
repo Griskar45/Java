@@ -29,54 +29,54 @@
             return emergencyMode;
         }
 
-        public void randomizeSignalStrength() {
+        public String randomizeSignalStrength() {
             signalStrength = (int) (Math.random() * 101);
-            System.out.println("Новый уровень сигнала: " + signalStrength + "%");
+            return "Новый уровень сигнала: " + signalStrength + "%";
         }
 
-        public void randomizeBatteryLevel() {
+        public String randomizeBatteryLevel() {
             batteryLevel = (int) (Math.random() * 101);
-            System.out.println("Новый уровень заряда: " + batteryLevel + "%");
+            return "Новый уровень заряда: " + batteryLevel + "%";
         }
 
-        public void sendSOS() {
+        public String sendSOS() {
             if (!isTurnedOn()) {
-                System.out.println("Телефон выключен");
+                return "Телефон выключен";
             } else if (batteryLevel <= 0) {
-                System.out.println("Батарея разряжена");
+                return "Батарея разряжена";
             } else if (signalStrength <= 0) {
-                System.out.println("Нет спутникового сигнала");
+                return "Нет спутникового сигнала";
             } else {
                 emergencyMode = true;
-                System.out.println("SOS отправлен через спутник " + satelliteName);
+                return "SOS отправлен через спутник " + satelliteName;
             }
         }
 
-        public void cancelSOS() {
+        public String cancelSOS() {
             if (!emergencyMode) {
-                System.out.println("Режим SOS не включен");
+                return "Режим SOS не включен";
             } else {
                 emergencyMode = false;
-                System.out.println("Режим SOS отключен");
+                return "Режим SOS отключен";
             }
         }
 
         @Override
-        public void sendMessage(Contact contact, String message) {
+        public String sendMessage(Contact contact, String message) {
             if (!isTurnedOn()) {
-                System.out.println("Спутниковый телефон выключен");
+                return "Спутниковый телефон выключен";
             } else if (!isConnected()) {
-                System.out.println("Телефон не подключен");
+                return "Телефон не подключен";
             } else if (batteryLevel <= 0) {
-                System.out.println("Батарея разряжена");
+                return "Батарея разряжена";
             } else if (signalStrength <= 0) {
-                System.out.println("Нет спутникового сигнала");
+                return "Нет спутникового сигнала";
             } else if (!hasContact(contact)) {
-                System.out.println("Контакт не найден");
+                return "Контакт не найден";
             } else if (message.isBlank()) {
-                System.out.println("Сообщение пустое");
+                return "Сообщение пустое";
             } else {
-                System.out.println("Спутниковое сообщение отправлено контакту " + contact + " через спутник " + satelliteName);
+                return "Спутниковое сообщение отправлено контакту " + contact + " через спутник " + satelliteName;
             }
         }
     }

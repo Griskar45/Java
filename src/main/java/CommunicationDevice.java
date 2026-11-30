@@ -105,22 +105,9 @@ public abstract class CommunicationDevice {
             return("Контакт не найден.");
         }
     }
-    public void showContacts(){
-        if (contacts.isEmpty()){
-            System.out.println("Список контактов пуст");
-        }
-        else {
-            for (Contact c : contacts){
-                System.out.println(c.name());
-            }
-        }
-
+    public List<Contact> getContacts() {
+        return List.copyOf(contacts);
     }
-    public abstract void sendMessage(Contact contact, String message);
+    public abstract String sendMessage(Contact contact, String message);
 
-    @Override
-    public String toString() {
-        return "ID: " + id +
-                ", тип: " + getClass().getSimpleName() + ", включено: " + turnedOn + ", подключено: " + connected;
-    }
 }

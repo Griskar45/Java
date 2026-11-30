@@ -25,48 +25,48 @@ public class Radio extends CommunicationDevice {
     }
 
     @Override
-    public void sendMessage(Contact contact, String message) {
+    public String sendMessage(Contact contact, String message) {
         if (!isTurnedOn()) {
-            System.out.println("Радио выключено. Отправка невозможна");
+            return "Радио выключено. Отправка невозможна";
         } else if (!isConnected()) {
-            System.out.println("Радио не подключено");
+            return "Радио не подключено";
         } else if (!hasContact(contact)) {
-            System.out.println("Контакт не найден");
+            return "Контакт не найден";
         } else if (message.isBlank()) {
-            System.out.println("Сообщение пустое");
+            return "Сообщение пустое";
         } else {
-            System.out.println("Радиосообщение отправлено контакту " + contact + " на частоте " + frequency + " МГц");
+            return "Радиосообщение отправлено контакту " + contact + " на частоте " + frequency + " МГц";
         }
     }
-    public void volumeUp() {
+    public String volumeUp() {
         if (volume < 10) {
             volume++;
-            System.out.println("Громкость: " + volume);
+            return "Громкость: " + volume;
         } else {
-            System.out.println("Максимальная громкость");
+            return "Максимальная громкость";
         }
     }
 
-    public void volumeDown() {
+    public String volumeDown() {
         if (volume > 0) {
             volume--;
-            System.out.println("Громкость: " + volume);
+            return "Громкость: " + volume;
         } else {
-            System.out.println("Минимальная громкость");
+            return "Минимальная громкость";
         }
     }
 
-    public void randomizeVolume() {
+    public String randomizeVolume() {
         volume = (int) (Math.random() * 11);
-        System.out.println("Случайная громкость: " + volume);
+        return "Случайная громкость: " + volume;
     }
 
-    public void tuneFrequency(double newFrequency) {
+    public String tuneFrequency(double newFrequency) {
         if (newFrequency > 0) {
             frequency = newFrequency;
-            System.out.println("Новая частота: " + frequency + " МГц");
+            return "Новая частота: " + frequency + " МГц";
         } else {
-            System.out.println("Некорректная частота");
+            return "Некорректная частота";
         }
     }
     public int getVolume() {

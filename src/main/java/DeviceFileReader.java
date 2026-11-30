@@ -11,7 +11,7 @@ public class DeviceFileReader {
     private int successfulProps = 0;
     private int missingProps = 0;
 
-    public List<CommunicationDevice> readFromFile(Reader reader) {
+    public List<CommunicationDevice> readFromFile(Reader reader) throws IOException {
         List<CommunicationDevice> devices = new ArrayList<>();
 
         //Сброс статы
@@ -58,9 +58,6 @@ public class DeviceFileReader {
                 CommunicationDevice device = buildDevice(currentData);
                 if (device != null) devices.add(device);
             }
-        }  catch (IOException e) {
-            System.out.println("Ошибка при чтении файла: " + e.getMessage());
-            return null;
         }
         return devices;
     }

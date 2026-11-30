@@ -99,7 +99,7 @@ public class ConsoleView {
     }
 
     public void showDeviceActionMenu(CommunicationDevice device) {
-        System.out.println("\nУстройство: " + device);
+        System.out.println("\nУстройство: " + describeDevice(device));
         showDeviceDetails(device);
         System.out.println("1. Включить");
         System.out.println("2. Выключить");
@@ -135,13 +135,30 @@ public class ConsoleView {
     public void showMessage(String message){
         System.out.println(message);
     }
+    private String describeDevice(CommunicationDevice device) {
+        return "ID: " + device.getId() +
+                ", тип: " + device.getClass().getSimpleName() +
+                ", включено: " + device.isTurnedOn() +
+                ", подключено: " + device.isConnected();
+    }
+
+    public void showContacts(List<Contact> contacts) {
+        if (contacts.isEmpty()) {
+            showMessage("Список контактов пуст");
+        } else {
+            for (Contact contact : contacts) {
+                showMessage(contact.name());
+            }
+        }
+    }
+
     public void showDevices(List<CommunicationDevice> devices){
         if(devices.isEmpty()){
             showMessage("Список пуст");
             return;
         }
         for(CommunicationDevice device: devices){
-            showMessage(device.toString());
+            showMessage(describeDevice(device));
             showDeviceDetails(device);
         }
     }

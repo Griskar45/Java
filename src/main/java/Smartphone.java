@@ -12,21 +12,21 @@ public class Smartphone extends CommunicationDevice {
     }
 
     @Override
-    public void sendMessage(Contact contact, String message) {
+    public String sendMessage(Contact contact, String message) {
         if(!isTurnedOn()){
-            System.out.println("Отправка невозможна, устройство выключено");
+            return "Отправка невозможна, устройство выключено";
         }
         else if (!isConnected()){
-            System.out.println("Отправка невозможна, нет подключения");
+            return "Отправка невозможна, нет подключения";
         }
         else if(!hasContact(contact)){
-            System.out.println("Контакт не найден");
+            return "Контакт не найден";
         }
         else if (message.isBlank()){
-            System.out.println("Сообщение пустое");
+            return "Сообщение пустое";
         }
         else {
-            System.out.println("Сообщение отправлено контакту " + contact);
+            return "Сообщение отправлено контакту " + contact;
         }
     }
     public int getRam() {
@@ -38,22 +38,22 @@ public class Smartphone extends CommunicationDevice {
     public double getCameraMegaPixels() {
         return cameraMegaPixels;
     }
-    public void randomizeBatteryLevel() {
+    public String randomizeBatteryLevel() {
         batteryLevel = (int) (Math.random() * 101);
-        System.out.println("Новый уровень заряда: " + batteryLevel + "%");
+        return "Новый уровень заряда: " + batteryLevel + "%";
     }
 
-    public void useBattery() {
+    public String useBattery() {
         if (batteryLevel > 0) {
             batteryLevel--;
-            System.out.println("Заряд: " + batteryLevel + "%");
+            return "Заряд: " + batteryLevel + "%";
         } else {
-            System.out.println("Батарея разряжена");
+            return "Батарея разряжена";
         }
     }
-    public void chargeBattery() {
+    public String chargeBattery() {
         if (batteryLevel >= 100) {
-            System.out.println("Батарея уже полностью заряжена");
+            return "Батарея уже полностью заряжена";
         } else {
             batteryLevel += 10;
 
@@ -61,7 +61,7 @@ public class Smartphone extends CommunicationDevice {
                 batteryLevel = 100;
             }
 
-            System.out.println("Заряд: " + batteryLevel + "%");
+            return "Заряд: " + batteryLevel + "%";
         }
     }
     public int getBatteryLevel() {
