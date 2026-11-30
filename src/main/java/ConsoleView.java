@@ -23,28 +23,28 @@ public class ConsoleView {
         scanner = null;
     }
     public void showDeviceDetails(CommunicationDevice device) {
-        System.out.println("Производитель: " + device.getManufacturer());
-        System.out.println("Модель: " + device.getModel());
+        showMessage("Производитель: " + device.getManufacturer());
+        showMessage("Модель: " + device.getModel());
 
         if (device instanceof Smartphone) {
             Smartphone phone = (Smartphone) device;
-            System.out.println("RAM: " + phone.getRam() + " ГБ");
-            System.out.println("Размер экрана: " + phone.getScreenSize() + " дюйма");
-            System.out.println("Камера: " + phone.getCameraMegaPixels() + " Мп");
-            System.out.println("Заряд батареи: " + phone.getBatteryLevel() + "%\n");
+            showMessage("RAM: " + phone.getRam() + " ГБ");
+            showMessage("Размер экрана: " + phone.getScreenSize() + " дюйма");
+            showMessage("Камера: " + phone.getCameraMegaPixels() + " Мп");
+            showMessage("Заряд батареи: " + phone.getBatteryLevel() + "%\n");
 
         } else if (device instanceof Radio) {
             Radio radio = (Radio) device;
-            System.out.println("Частота: " + radio.getFrequency() + " МГц");
-            System.out.println("Диапазон: " + radio.getBand());
-            System.out.println("Дальность: " + radio.getRange());
-            System.out.println("Громкость: " + radio.getVolume() + "\n");
+            showMessage("Частота: " + radio.getFrequency() + " МГц");
+            showMessage("Диапазон: " + radio.getBand());
+            showMessage("Дальность: " + radio.getRange());
+            showMessage("Громкость: " + radio.getVolume() + "\n");
         } else if (device instanceof SatellitePhone) {
             SatellitePhone phone = (SatellitePhone) device;
-            System.out.println("Спутник: " + phone.getSatelliteName());
-            System.out.println("Уровень сигнала: " + phone.getSignalStrength() + "%");
-            System.out.println("Заряд батареи: " + phone.getBatteryLevel() + "%");
-            System.out.println("Режим SOS: " + (phone.isEmergencyMode() ? "включен\n" : "выключен\n"));
+            showMessage("Спутник: " + phone.getSatelliteName());
+            showMessage("Уровень сигнала: " + phone.getSignalStrength() + "%");
+            showMessage("Заряд батареи: " + phone.getBatteryLevel() + "%");
+            showMessage("Режим SOS: " + (phone.isEmergencyMode() ? "включен\n" : "выключен\n"));
         }
     }
     public int readInt(String text, int min, int max) {
@@ -56,13 +56,13 @@ public class ConsoleView {
                 int value = Integer.parseInt(input);
 
                 if (value < min || value > max) {
-                    System.out.println("Введите число от " + min + " до " + max);
+                    showMessage("Введите число от " + min + " до " + max);
                 } else {
                     return value;
                 }
 
             } catch (NumberFormatException e) {
-                System.out.println("Нужно ввести целое число");
+                showMessage("Нужно ввести целое число");
             }
         }
     }
@@ -75,13 +75,13 @@ public class ConsoleView {
                 double value = Double.parseDouble(input);
 
                 if (value < min || value > max) {
-                    System.out.println("Введите число от " + min + " до " + max);
+                    showMessage("Введите число от " + min + " до " + max);
                 } else {
                     return value;
                 }
 
             } catch (NumberFormatException e) {
-                System.out.println("Нужно ввести число");
+                showMessage("Нужно ввести число");
             }
         }
     }
@@ -91,67 +91,80 @@ public class ConsoleView {
             String value = scanner.nextLine().trim();
 
             if (value.length() < minLength) {
-                System.out.println("Слишком короткое значение");
+                showMessage("Слишком короткое значение");
             } else if (value.length() > maxLength) {
-                System.out.println("Максимум символов: " + maxLength);
+                showMessage("Максимум символов: " + maxLength);
             } else {
                 return value;
             }
         }
     }
     public void showMainMenu(String currentFileName) {
-        System.out.println("\n=== МЕНЮ ===");
-        System.out.println("1. Показать устройства");
-        System.out.println("2. Добавить устройство");
-        System.out.println("3. Удалить устройство");
-        System.out.println("4. Изменить устройство");
-        System.out.println("5. Работа с устройством");
-        System.out.println("6. Прочитать устройства из файла (" + currentFileName + ")");
-        System.out.println("7. Изменить имя файла");
-        System.out.println("0. Выход");
+        showMessage("\n=== МЕНЮ ===");
+        showMessage("1. Показать устройства");
+        showMessage("2. Добавить устройство");
+        showMessage("3. Удалить устройство");
+        showMessage("4. Изменить устройство");
+        showMessage("5. Работа с устройством");
+        showMessage("6. Прочитать устройства из файла (" + currentFileName + ")");
+        showMessage("7. Изменить имя файла");
+        showMessage("0. Выход");
     }
     public void showDeviceTypeMenu(){
-        System.out.println("1. Смартфон");
-        System.out.println("2. Радио");
-        System.out.println("3. Спутниковый телефон");
+        showMessage("1. Смартфон");
+        showMessage("2. Радио");
+        showMessage("3. Спутниковый телефон");
     }
 
     public void showDeviceActionMenu(CommunicationDevice device) {
-        System.out.println("\nУстройство: " + describeDevice(device));
+        showMessage("\nУстройство: " + describeDevice(device));
         showDeviceDetails(device);
-        System.out.println("1. Включить");
-        System.out.println("2. Выключить");
-        System.out.println("3. Подключиться к сети");
-        System.out.println("4. Отключиться от сети");
-        System.out.println("5. Добавить контакт");
-        System.out.println("6. Удалить контакт");
-        System.out.println("7. Показать контакты");
-        System.out.println("8. Отправить сообщение");
+        showMessage("1. Включить");
+        showMessage("2. Выключить");
+        showMessage("3. Подключиться к сети");
+        showMessage("4. Отключиться от сети");
+        showMessage("5. Добавить контакт");
+        showMessage("6. Удалить контакт");
+        showMessage("7. Показать контакты");
+        showMessage("8. Отправить сообщение");
 
         if (device instanceof Smartphone) {
-            System.out.println("9. Случайный заряд батареи");
-            System.out.println("10. Потратить заряд");
-            System.out.println("11. Зарядить телефон");
+            showMessage("9. Случайный заряд батареи");
+            showMessage("10. Потратить заряд");
+            showMessage("11. Зарядить телефон");
         }
 
         else if (device instanceof Radio) {
-            System.out.println("9. Увеличить громкость");
-            System.out.println("10. Уменьшить громкость");
-            System.out.println("11. Случайная громкость");
-            System.out.println("12. Изменить частоту");
+            showMessage("9. Увеличить громкость");
+            showMessage("10. Уменьшить громкость");
+            showMessage("11. Случайная громкость");
+            showMessage("12. Изменить частоту");
         }
 
         else if (device instanceof SatellitePhone) {
-            System.out.println("9. Случайный уровень сигнала");
-            System.out.println("10. Случайный заряд батареи");
-            System.out.println("11. Отправить SOS");
-            System.out.println("12. Отменить SOS");
+            showMessage("9. Случайный уровень сигнала");
+            showMessage("10. Случайный заряд батареи");
+            showMessage("11. Отправить SOS");
+            showMessage("12. Отменить SOS");
         }
 
-        System.out.println("0. Назад");
+        showMessage("0. Назад");
     }
-    public void showMessage(String message){
-        System.out.println(message);
+    public void showMessage(String message) {
+        if (output == null) {
+            System.out.println(message);
+        } else {
+            sendMenuMessage("TEXT", message);
+        }
+    }
+    private void sendMenuMessage(String type, String message) {
+        try {
+            output.writeUTF(type);
+            output.writeUTF(message);
+            output.flush();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
     private String describeDevice(CommunicationDevice device) {
         return "ID: " + device.getId() +
