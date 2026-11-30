@@ -85,7 +85,6 @@ public class ConsoleView {
     }
     public String readString(String text, int minLength, int maxLength) {
         while (true) {
-            System.out.print(text);
             String value = readLine(text).trim();
 
             if (value.length() < minLength) {

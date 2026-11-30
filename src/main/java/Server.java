@@ -9,6 +9,7 @@ import java.util.List;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.io.UncheckedIOException;
 
 public class Server {
     public static void main(String[] args) {
@@ -31,7 +32,19 @@ public class Server {
 
                     System.out.println(Arrays.toString(consArgs));
 
-                    if (consArgs.length == 2 && consArgs[0].equals("--show")) {
+                    if (consArgs.length == 1 && consArgs[0].equals("--menu")) {
+
+                        ConsoleView menuView = new ConsoleView(input, output);
+                        DeviceModel model = new DeviceModel();
+
+                        DeviceController controller =
+                                new DeviceController(menuView, model);
+
+                        controller.run();
+
+                        output.writeUTF("END");
+
+                    } else if (consArgs.length == 2 && consArgs[0].equals("--show")) {
 
                         String fileName = consArgs[1];
                         String response;
@@ -47,15 +60,15 @@ public class Server {
                             response = encodeDevices(devices);
                             success = true;
 
-                        } catch (IOException e) {
+                            } catch (IOException e) {
                             response = "Ошибка чтения файла: " + e.getMessage();
                             success = false;
-                        }
+                            }
 
                         output.writeBoolean(success);
                         output.writeUTF(response);
 
-                    } else if (consArgs.length == 3 && consArgs[0].equals("--replace")) {
+                        } else if (consArgs.length == 3 && consArgs[0].equals("--replace")) {
 
                         try {
                             Path source = Path.of(consArgs[1]);
@@ -77,7 +90,7 @@ public class Server {
 
                     output.flush();
 
-                } catch (IOException e) {
+                } catch (IOException | UncheckedIOException e) {
                     System.out.println("Ошибка клиента: " + e.getMessage());
                 }
             }

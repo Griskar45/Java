@@ -1,25 +1,42 @@
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.StringReader;
+import java.io.*;
 import java.net.Socket;
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-import java.util.LinkedHashMap;
-import java.util.Set;
-import java.util.LinkedHashSet;
-import java.util.Objects;
+import java.util.*;
+
+import static java.lang.Integer.parseInt;
 
 public class Client {
+    private static String host;
+    private static int port;
+
+    private static void loadConfig() throws IOException{
+        Properties properties = new Properties();
+        try (Reader reader = new FileReader("application.properties")){
+            properties.load(reader);
+            host = properties.getProperty("server.host");
+            port = parseInt(properties.getProperty("server.port"));
+        }
+    }
     public static void main(String[] args) {
 
         ConsoleView view = new ConsoleView();
-
         if (args.length == 1 && args[0].equals("--help")) {
             view.showHelp();
             return;
         }
 
+
+
+        try {
+            loadConfig();
+        } catch (IOException | NumberFormatException e) {
+            view.showMessage("Ошибка загрузки конфигурации: " + e.getMessage());
+            return;
+        }
+        if (args.length == 0 ||
+                (args.length == 1 && args[0].equals("--menu"))) {
+            menu(view);
+            return;
+        }
         if (args.length == 2 && args[0].equals("--show")) {
 
             List<CommunicationDevice> devices =
@@ -34,7 +51,7 @@ public class Client {
             int interval;
 
             try {
-                interval = Integer.parseInt(args[2]);
+                interval = parseInt(args[2]);
             } catch (NumberFormatException e) {
                 view.showMessage("Введите целое число");
                 return;
@@ -62,7 +79,7 @@ public class Client {
     }
     private static String request(String[] args, ConsoleView view) {
 
-        try (Socket socket = new Socket("127.0.0.1", 9090)) {
+        try (Socket socket = new Socket(host, port)) {
 
             DataInputStream input =
                     new DataInputStream(socket.getInputStream());
@@ -117,12 +134,12 @@ public class Client {
             List<CommunicationDevice> devices = readDevices(fileName,view);
             if(devices != null){
                 view.showFileDevices(devices);
-                try {
-                    Thread.sleep(interval * 1000L);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
+            }
+            try {
+                Thread.sleep(interval * 1000L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
             }
 
         }
@@ -216,8 +233,7 @@ public class Client {
             }
         }
     }
-    private static void logDevices(
-            String fileName, int interval, ConsoleView view) {
+    private static void logDevices(String fileName, int interval, ConsoleView view) {
 
         Map<String, String> previousSnapshot = null;
 
@@ -271,6 +287,44 @@ public class Client {
                 Thread.currentThread().interrupt();
                 return;
             }
+        }
+    }
+    private static void menu(ConsoleView view) {
+
+        try (Socket socket = new Socket(host, port)) {
+
+            DataInputStream input =
+                    new DataInputStream(socket.getInputStream());
+
+            DataOutputStream output =
+                    new DataOutputStream(socket.getOutputStream());
+
+            output.writeInt(1);
+            output.writeUTF("--menu");
+            output.flush();
+
+            while (true){
+            String type = input.readUTF();
+            switch (type){
+                case "TEXT":
+                    view.showMessage(input.readUTF());
+                    break;
+
+                case "INPUT":
+                    String someMsg = view.readLine(input.readUTF());
+                    output.writeUTF(someMsg);
+                    output.flush();
+                    break;
+
+                case "END":
+                    return;
+
+                }
+            }
+
+
+        } catch (IOException e) {
+            view.showMessage("Ошибка подключения: " + e.getMessage());
         }
     }
 }
