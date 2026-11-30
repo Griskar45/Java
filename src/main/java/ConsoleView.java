@@ -156,9 +156,7 @@ public class ConsoleView {
     }
     private void sendMenuMessage(String type, String message) {
         try {
-            output.writeUTF(type);
-            output.writeUTF(message);
-            output.flush();
+            NetworkUtils.writeStrings(output, type, message);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -172,7 +170,7 @@ public class ConsoleView {
         sendMenuMessage("INPUT", text);
 
         try {
-            return input.readUTF();
+            return NetworkUtils.readStrings(input)[0];
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

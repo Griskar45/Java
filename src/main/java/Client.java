@@ -1,5 +1,6 @@
 import java.io.*;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
@@ -23,8 +24,6 @@ public class Client {
             view.showHelp();
             return;
         }
-
-
 
         try {
             loadConfig();
@@ -81,22 +80,21 @@ public class Client {
 
         try (Socket socket = new Socket(host, port)) {
 
-            DataInputStream input =
-                    new DataInputStream(socket.getInputStream());
+            DataInputStream input = new DataInputStream(socket.getInputStream());
 
-            DataOutputStream output =
-                    new DataOutputStream(socket.getOutputStream());
+            DataOutputStream output = new DataOutputStream(socket.getOutputStream());
 
-            output.writeInt(args.length);
+            NetworkUtils.writeStrings(output, args);
 
-            for (String arg : args) {
-                output.writeUTF(arg);
-            }
+            byte[] data = NetworkUtils.readFrame(input);
 
-            output.flush();
+            DataInputStream frame = new DataInputStream(
+                    new ByteArrayInputStream(data));
 
-            boolean success = input.readBoolean();
-            String msg = input.readUTF();
+            boolean success = frame.readBoolean();
+
+            String msg = new String(
+                    frame.readAllBytes(), StandardCharsets.UTF_8);
 
             if (success) {
                 return msg;
@@ -293,32 +291,31 @@ public class Client {
 
         try (Socket socket = new Socket(host, port)) {
 
-            DataInputStream input =
-                    new DataInputStream(socket.getInputStream());
+            DataInputStream input = new DataInputStream(socket.getInputStream());
 
-            DataOutputStream output =
-                    new DataOutputStream(socket.getOutputStream());
+            DataOutputStream output = new DataOutputStream(socket.getOutputStream());
 
-            output.writeInt(1);
-            output.writeUTF("--menu");
-            output.flush();
+            NetworkUtils.writeStrings(output, "--menu");
 
-            while (true){
-            String type = input.readUTF();
-            switch (type){
-                case "TEXT":
-                    view.showMessage(input.readUTF());
-                    break;
+            while (true) {
 
-                case "INPUT":
-                    String someMsg = view.readLine(input.readUTF());
-                    output.writeUTF(someMsg);
-                    output.flush();
-                    break;
+                String[] message = NetworkUtils.readStrings(input);
 
-                case "END":
-                    return;
+                String type = message[0];
 
+                switch (type) {
+
+                    case "TEXT":
+                        view.showMessage(message[1]);
+                        break;
+
+                    case "INPUT":
+                        String someMsg = view.readLine(message[1]);
+                        NetworkUtils.writeStrings(output, someMsg);
+                        break;
+
+                    case "END":
+                        return;
                 }
             }
 

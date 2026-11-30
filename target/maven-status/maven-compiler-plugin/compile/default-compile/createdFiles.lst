@@ -1,6 +1,7 @@
 DeviceFileReader.class
 Radio.class
 Client.class
+NetworkUtils.class
 Smartphone.class
 CsvLogger.class
 Main.class

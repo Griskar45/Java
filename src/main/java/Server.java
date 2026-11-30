@@ -23,12 +23,7 @@ public class Server {
 
                     DataOutputStream output = new DataOutputStream(socket.getOutputStream());
 
-                    int msg = input.readInt();
-                    String[] consArgs = new String[msg];
-
-                    for (int i = 0; i < consArgs.length; i++) {
-                        consArgs[i] = input.readUTF();
-                    }
+                    String[] consArgs = NetworkUtils.readStrings(input);
 
                     System.out.println(Arrays.toString(consArgs));
 
@@ -42,7 +37,7 @@ public class Server {
 
                         controller.run();
 
-                        output.writeUTF("END");
+                        NetworkUtils.writeStrings(output, "END");
 
                     } else if (consArgs.length == 2 && consArgs[0].equals("--show")) {
 
@@ -65,8 +60,7 @@ public class Server {
                             success = false;
                             }
 
-                        output.writeBoolean(success);
-                        output.writeUTF(response);
+                        NetworkUtils.writeResponse(output, success, response);
 
                         } else if (consArgs.length == 3 && consArgs[0].equals("--replace")) {
 
@@ -76,19 +70,16 @@ public class Server {
 
                             Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
 
-                            output.writeBoolean(true);
-                            output.writeUTF("Файл успешно заменён");
+                            NetworkUtils.writeResponse(output, true, "Файл успешно заменён");
 
                         } catch (IOException e) {
-                            output.writeBoolean(false);
-                            output.writeUTF("Ошибка замены файла: " + e.getMessage());
+                            NetworkUtils.writeResponse(output, false,
+                                    "Ошибка замены файла: " + e.getMessage());
                         }
                     }  else {
-                        output.writeBoolean(false);
-                        output.writeUTF("Неизвестная или некорректная команда");
+                        NetworkUtils.writeResponse(output, false, "Неизвестная или некорректная команда");
                     }
 
-                    output.flush();
 
                 } catch (IOException | UncheckedIOException e) {
                     System.out.println("Ошибка клиента: " + e.getMessage());
@@ -145,4 +136,5 @@ public class Server {
 
         return result.toString();
     }
+
 }
