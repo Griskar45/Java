@@ -1,0 +1,9 @@
+CsvLogger.class
+DeviceFileReader.class
+Radio.class
+NetworkUtils.class
+CommunicationDevice.class
+Smartphone.class
+Contact.class
+ConsoleView.class
+SatellitePhone.class
