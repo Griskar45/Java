@@ -1,9 +1,27 @@
 import java.util.List;
 import java.util.Scanner;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 
 public class ConsoleView {
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
+    private final DataInputStream input;
+    private final DataOutputStream output;
+
+    public ConsoleView() {
+        scanner = new Scanner(System.in);
+        input = null;
+        output = null;
+    }
+
+    public ConsoleView(DataInputStream input, DataOutputStream output) {
+        this.input = input;
+        this.output = output;
+        scanner = null;
+    }
     public void showDeviceDetails(CommunicationDevice device) {
         System.out.println("Производитель: " + device.getManufacturer());
         System.out.println("Модель: " + device.getModel());
